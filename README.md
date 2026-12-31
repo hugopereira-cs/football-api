@@ -1,122 +1,130 @@
-# Football API ⚽
+# API da Champions League ⚽
 
-A REST API built with Node.js, Express, TypeScript, and PostgreSQL for managing Champions League clubs and players.
+Uma API REST construída com Node.js, Express, TypeScript e PostgreSQL para gerenciar clubes e jogadores da Champions League.
 
-## ✨ Features
+## ✨ Funcionalidades
 
-- List Champions League clubs
-- List all players
-- Find a player by ID
-- Create a player
-- Update a player's statistics
-- Delete a player
-- CORS enabled for the Express application
+- Listar clubes da Champions League
+- Listar todos os jogadores
+- Buscar um jogador por ID
+- Cadastrar um novo jogador
+- Atualizar as estatísticas de um jogador
+- Remover um jogador
+- CORS habilitado na aplicação Express
+- Suíte de testes automatizados (positivos e negativos) com Vitest e Supertest
 
-## 🧰 Tech Stack
+## 🧰 Tecnologias
 
 - Node.js
 - TypeScript
 - Express 5
 - PostgreSQL
-- `pg` for PostgreSQL access
+- `pg` para acesso ao PostgreSQL
 - CORS
-- Biome
-- `tsx` for development and watch mode
+- Vitest e Supertest para testes automatizados
+- Biome para lint e formatação
+- `tsx` para desenvolvimento e modo watch
 
-## 📁 Project Structure
+## 📁 Estrutura do Projeto
 
 ```text
 src/
-├── controllers/    # HTTP request handlers
-├── data/           # JSON source data used by the initial seed
-├── database/       # PostgreSQL connection, migration and seed
-├── models/         # TypeScript interfaces
-├── repositories/   # PostgreSQL data access
-├── services/       # Application rules
-├── app.ts          # Express application setup
-├── routes.ts       # API routes
-└── server.ts       # Server entry point
+├── controllers/    # Manipuladores de requisições HTTP
+├── data/           # Dados JSON usados na carga inicial (seed)
+├── database/       # Conexão com PostgreSQL, migração SQL e seed
+├── models/         # Interfaces TypeScript
+├── repositories/   # Camada de acesso a dados no PostgreSQL
+├── services/       # Regras de negócio e validações
+├── utils/          # Auxiliares de resposta e mensagens HTTP
+├── app.ts          # Configuração da aplicação Express
+├── routes.ts       # Definição das rotas da API
+└── server.ts       # Ponto de entrada do servidor
+
+tests/
+├── routes/         # Testes HTTP (positivos e negativos) com Supertest
+├── services/       # Testes unitários da camada de serviços
+└── utils/          # Testes unitários dos auxiliares HTTP
 ```
 
-## 🚀 Getting Started
+## 🚀 Como Começar
 
-### Prerequisites
+### Pré-requisitos
 
 - Node.js
 - npm
-- PostgreSQL
+- PostgreSQL (necessário para executar a API e o seed; os testes automatizados usam mocks e não dependem de banco ativo)
 
-### Installation
+### Instalação
 
 ```bash
 npm install
 ```
 
-Create a PostgreSQL database, for example:
+Crie um banco de dados PostgreSQL, por exemplo:
 
 ```sql
 CREATE DATABASE champions_league;
 ```
 
-Create a `.env` file in the project root with the server port and connection URL:
+Crie um arquivo `.env` na raiz do projeto com a porta do servidor e a URL de conexão:
 
 ```env
 PORT=3333
-DATABASE_URL=postgresql://username:password@localhost:5432/champions_league
+DATABASE_URL=postgresql://usuario:senha@localhost:5432/champions_league
 ```
 
-Replace `username` and `password` with the PostgreSQL credentials for your local environment. Keep `.env` out of version control; it contains credentials.
+Substitua `usuario` e `senha` pelas credenciais do PostgreSQL no seu ambiente local. Mantenha o arquivo `.env` fora do controle de versão, pois ele contém credenciais.
 
-### Create the database tables
+### Criar as tabelas do banco de dados
 
-Run the initial SQL migration from the project root:
+Execute a migração SQL inicial a partir da raiz do projeto:
 
 ```bash
-psql -U username -d champions_league -f src/database/migrations/001-create-tables.sql
+psql -U usuario -d champions_league -f src/database/migrations/001-create-tables.sql
 ```
 
-This creates the `clubs` and `players` tables. Each player references a club through `players.club_id`, and database constraints validate the relationship and the statistics range.
+Esse script cria as tabelas `clubs` e `players`. Cada jogador referencia um clube por meio de `players.club_id`, e as restrições do banco validam o relacionamento e o intervalo permitido para as estatísticas.
 
-### Import the initial data
+### Importar os dados iniciais
 
-After creating the tables, run:
+Após criar as tabelas, execute:
 
 ```bash
 npm run seed
 ```
 
-The seed reads `src/data/clubs.json` and `src/data/players.json`, then inserts the clubs and players into PostgreSQL. Clubs are inserted first because players reference them. This is an initial import script; do not run it again against an already populated database, because duplicate IDs will cause the transaction to fail.
+O seed lê `src/data/clubs.json` e `src/data/players.json` e insere os clubes e jogadores no PostgreSQL. Os clubes são inseridos primeiro porque os jogadores dependem deles. Esse script destina-se à carga inicial; não o execute novamente em um banco já populado, pois IDs duplicados farão a transação falhar e sofrer rollback.
 
-### Run the API
+### Executar a API
 
-Start the development server:
+Inicie o servidor em modo de desenvolvimento:
 
 ```bash
 npm run start:dev
 ```
 
-Start the server with file watching enabled:
+Inicie o servidor com recarregamento automático ao alterar arquivos:
 
 ```bash
 npm run start:watch
 ```
 
-The server checks the PostgreSQL connection before listening. It uses the port configured by `PORT` and exposes the API under the `/api` prefix.
+O servidor verifica a conexão com o PostgreSQL antes de começar a escutar requisições. Ele utiliza a porta definida em `PORT` e expõe todos os endpoints sob o prefixo `/api`.
 
-## 📡 API Endpoints
+## 📡 Endpoints da API
 
-| Method   | Endpoint           | Description                   |
-| -------- | ------------------ | ----------------------------- |
-| `GET`    | `/api/players`     | List all players              |
-| `GET`    | `/api/players/:id` | Find a player by ID           |
-| `POST`   | `/api/players`     | Create a player               |
-| `PATCH`  | `/api/players/:id` | Replace a player's statistics |
-| `DELETE` | `/api/players/:id` | Delete a player               |
-| `GET`    | `/api/clubs`       | List all clubs                |
+| Método   | Endpoint           | Descrição                                  |
+| -------- | ------------------ | ------------------------------------------ |
+| `GET`    | `/api/players`     | Lista todos os jogadores                   |
+| `GET`    | `/api/players/:id` | Busca um jogador por ID                    |
+| `POST`   | `/api/players`     | Cadastra um novo jogador                   |
+| `PATCH`  | `/api/players/:id` | Substitui as estatísticas de um jogador    |
+| `DELETE` | `/api/players/:id` | Remove um jogador                          |
+| `GET`    | `/api/clubs`       | Lista todos os clubes                      |
 
-### Create a player
+### Cadastrar um jogador
 
-`POST /api/players` expects a player object with the following shape:
+`POST /api/players` espera um objeto JSON no seguinte formato:
 
 ```json
 {
@@ -136,11 +144,17 @@ The server checks the PostgreSQL connection before listening. It uses the port c
 }
 ```
 
-The player ID must not already exist, and `club` must match a club in the database. Each statistic must be an integer from `0` to `99`. A successful request returns `201 Created`.
+Regras de validação:
 
-### Update player statistics
+- `id` deve ser um número inteiro positivo e ainda não existente no banco.
+- `name`, `club`, `nationality` e `position` devem ser textos não vazios.
+- `club` deve corresponder a um clube já cadastrado no banco de dados.
+- Todas as estatísticas (`Overall`, `Pace`, `Shooting`, `Passing`, `Dribbling` e `Physical`) devem ser números inteiros entre `0` e `99`.
+- Uma requisição válida retorna `201 Created`.
 
-`PATCH /api/players/:id` expects a statistics object:
+### Atualizar estatísticas de um jogador
+
+`PATCH /api/players/:id` espera um objeto de estatísticas completo:
 
 ```json
 {
@@ -153,21 +167,53 @@ The player ID must not already exist, and `club` must match a club in the databa
 }
 ```
 
-The update replaces the selected player's existing `statistics` object.
+A atualização substitui integralmente as estatísticas do jogador selecionado. Todos os campos devem ser inteiros de `0` a `99`.
 
-## 🛠️ Available Scripts
+### Validação de parâmetros e respostas de erro
 
-| Script                | Description                                        |
-| --------------------- | -------------------------------------------------- |
-| `npm run start:dev`   | Start the development server                       |
-| `npm run start:watch` | Start the server in watch mode                     |
-| `npm run start:dist`  | Build and start the compiled server                |
-| `npm run seed`        | Import the initial JSON data into PostgreSQL        |
-| `npm run dist`        | Build the project with `tsdown`                    |
-| `npm run typecheck`   | Run the TypeScript compiler without emitting files |
-| `npm run lint`        | Check the project with Biome                       |
-| `npm run format`      | Format the project with Biome                      |
+- Rotas com `:id` aceitam apenas números inteiros positivos estritamente numéricos (valores como `0`, `-1`, `1.5`, `abc` ou `1abc` retornam `400 Bad Request`).
+- Payloads vazios, incompletos ou com estatísticas fora do intervalo `0`–`99` retornam `400 Bad Request`.
+- Tentativas de criar jogador com clube inexistente ou ID já cadastrado retornam `400 Bad Request`.
+- Operações sobre um jogador inexistente retornam `404 Not Found`.
 
-## 💾 Data Storage
+## 🧪 Testes
 
-PostgreSQL is the API's persistence layer. The JSON files in `src/data/` are retained as the source for the initial seed; after import, API reads and writes go directly to PostgreSQL.
+O projeto conta com testes automatizados escritos com **Vitest** e **Supertest** na pasta `tests/`. Os testes de rotas simulam o pool de conexões do PostgreSQL (`pool.query`) com mocks do Vitest, exercitando toda a pilha da aplicação (rotas, controllers, services e repositories) sem depender de uma instância do PostgreSQL em execução.
+
+A suíte cobre cenários positivos e negativos:
+
+- **Rotas de jogadores (`tests/routes/players.routes.test.ts`)**: listagem, busca por ID, criação, atualização de estatísticas, remoção, valores de borda (`0` e `99`), IDs inválidos, payloads incompletos ou inválidos, clube inexistente, ID duplicado, jogador não encontrado, rota inexistente e falhas de banco.
+- **Rotas de clubes (`tests/routes/clubs.routes.test.ts`)**: listagem com CORS habilitado, lista vazia, método não suportado e falha de banco.
+- **Serviços (`tests/services/`)**: cenários de retorno `200`, `201`, `204`, `400` e `404` com mocks dos repositórios.
+- **Auxiliares HTTP (`tests/utils/http-helper.test.ts`)**: validação dos status codes e formatos de resposta.
+
+Para executar toda a suíte uma vez:
+
+```bash
+npm test
+```
+
+Para executar os testes em modo watch durante o desenvolvimento:
+
+```bash
+npm run test:watch
+```
+
+## 🛠️ Scripts Disponíveis
+
+| Script                | Descrição                                                      |
+| --------------------- | -------------------------------------------------------------- |
+| `npm run start:dev`   | Inicia o servidor em modo de desenvolvimento                   |
+| `npm run start:watch` | Inicia o servidor em modo watch                                |
+| `npm run start:dist`  | Gera o build e inicia o servidor compilado                     |
+| `npm run seed`        | Importa os dados iniciais dos JSONs para o PostgreSQL          |
+| `npm run dist`        | Compila o projeto com `tsdown`                                 |
+| `npm run typecheck`   | Executa a verificação de tipos do TypeScript sem emitir build  |
+| `npm run lint`        | Verifica lint e formatação com Biome                           |
+| `npm run format`      | Formata o projeto com Biome                                    |
+| `npm test`            | Executa a suíte de testes uma vez com Vitest                   |
+| `npm run test:watch`  | Executa os testes em modo watch com Vitest                     |
+
+## 💾 Armazenamento de Dados
+
+O PostgreSQL é a camada de persistência da API. Os arquivos JSON em `src/data/` são mantidos como fonte para a carga inicial (seed); após a importação, todas as leituras e escritas da API são feitas diretamente no PostgreSQL.

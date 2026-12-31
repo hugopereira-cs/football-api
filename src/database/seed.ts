@@ -8,7 +8,7 @@ const loadJson = async <T>(path: string): Promise<T> => {
   return JSON.parse(file) as T;
 };
 
-// The seed function is responsible for populating the database with initial data. It connects to the database, reads club and player data from JSON files, and inserts the data into the respective tables. If any error occurs during the process, it rolls back the transaction to ensure data integrity.
+// Popula o banco de dados com os dados iniciais de clubes e jogadores a partir dos arquivos JSON, revertendo a transação em caso de erro para garantir integridade.
 const seed = async () => {
   const client = await pool.connect();
 
