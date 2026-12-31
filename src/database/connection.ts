@@ -1,6 +1,6 @@
 import { Pool } from 'pg';
 
-// Create a new instance of the Pool class from the 'pg' module, which is used to manage a pool of connections to a PostgreSQL database. The connection string is retrieved from the environment variable 'DATABASE_URL'.
+// Cria uma instância do Pool do módulo 'pg' para gerenciar o pool de conexões com o PostgreSQL usando a variável de ambiente DATABASE_URL.
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
 });

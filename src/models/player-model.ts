@@ -1,4 +1,4 @@
-// This file defines the PlayerModel interface, which represents the structure of a player object in the application. It includes properties such as id, name, club, nationality, position, and statistics.
+// Define a interface PlayerModel, que representa a estrutura de um jogador na aplicação (id, nome, clube, nacionalidade, posição e estatísticas).
 export interface PlayerModel {
   id: number;
   name: string;

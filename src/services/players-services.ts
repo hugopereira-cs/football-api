@@ -3,7 +3,14 @@ import type { StatisticsModel } from "../models/statistics-model";
 import * as PlayerRepository from "../repositories/players-repository";
 import * as HttpResponse from "../utils/htttp-helper";
 
+const isNonEmptyString = (value: unknown): value is string =>
+  typeof value === "string" && value.trim().length > 0;
+
 const hasInvalidStatistics = (statistics: StatisticsModel): boolean => {
+  if (!statistics || typeof statistics !== "object" || Array.isArray(statistics)) {
+    return true;
+  }
+
   const values = [
     statistics.Overall,
     statistics.Pace,
@@ -16,7 +23,23 @@ const hasInvalidStatistics = (statistics: StatisticsModel): boolean => {
   return values.some(
     (value) => !Number.isInteger(value) || value < 0 || value > 99
   );
-}
+};
+
+const isValidPlayer = (player: PlayerModel): boolean => {
+  if (!player || typeof player !== "object" || Array.isArray(player)) {
+    return false;
+  }
+
+  return (
+    Number.isSafeInteger(player.id) &&
+    player.id > 0 &&
+    isNonEmptyString(player.name) &&
+    isNonEmptyString(player.club) &&
+    isNonEmptyString(player.nationality) &&
+    isNonEmptyString(player.position) &&
+    !hasInvalidStatistics(player.statistics)
+  );
+};
 
 export const getPlayersService = async () => {
   const data = await PlayerRepository.findAllPlayers();
@@ -31,7 +54,7 @@ export const getPlayersService = async () => {
 };
 
 export const getPlayerByIdService = async (id: number) => {
-  // Request from the data repository
+  // Busca o jogador no repositório de dados
   const data = await PlayerRepository.findPlayerById(id);
   let response = null;
 
@@ -47,7 +70,7 @@ export const getPlayerByIdService = async (id: number) => {
 };
 
 export const createPlayerService = async (player: PlayerModel) => {
-  if (!player || Object.keys(player).length === 0) {
+  if (!isValidPlayer(player)) {
     return HttpResponse.badRequest(HttpResponse.Messages.INVALID_PLAYER);
   }
 
@@ -55,7 +78,7 @@ export const createPlayerService = async (player: PlayerModel) => {
 
   if (result === "id_exists") {
     return HttpResponse.badRequest(HttpResponse.Messages.ID_EXISTS);
-  };
+  }
 
   if (result === "club_not_found") {
     return HttpResponse.badRequest(HttpResponse.Messages.CLUB_NOT_FOUND);
@@ -83,10 +106,9 @@ export const updatePlayerByIdService = async (
   id: number,
   statistics: StatisticsModel
 ) => {
-  if (!statistics || Object.keys(statistics).length === 0 || hasInvalidStatistics(statistics)) {
-    return HttpResponse.badRequest(HttpResponse.Messages.INVALID_PLAYER)
+  if (hasInvalidStatistics(statistics)) {
+    return HttpResponse.badRequest(HttpResponse.Messages.INVALID_PLAYER);
   }
-  
 
   const player = await PlayerRepository.findPlayerById(id);
 

@@ -2,17 +2,17 @@ import cors from "cors";
 import express from "express";
 import router from "./routes";
 
-// Create a function to create the Express app
+// Cria e configura a instância da aplicação Express
 function createApp() {
   const app = express();
 
-  // Enable CORS for all routes
+  // Habilita CORS para todas as rotas
   app.use(cors());
 
-  // Create a middleware to parse JSON request bodies
+  // Middleware para interpretar o corpo das requisições em JSON
   app.use(express.json());
 
-  // Use the router for handling routes
+  // Registra o roteador principal sob o prefixo /api
   app.use("/api", router);
 
   return app;
